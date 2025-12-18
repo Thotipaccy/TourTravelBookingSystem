@@ -34,7 +34,7 @@ try {
         description TEXT,
         price DECIMAL(10,2) NOT NULL,
         duration INT NOT NULL,
-        max_capacity INT NOT NULL,
+        max_participants INT NOT NULL,
         location VARCHAR(100),
         category VARCHAR(50),
         image_path VARCHAR(255),
@@ -71,6 +71,31 @@ try {
     $addColumnIfMissing('tours', 'category', 'category VARCHAR(50)');
     $addColumnIfMissing('tours', 'image_path', 'image_path VARCHAR(255)');
     $addColumnIfMissing('tours', 'availability', 'availability TINYINT(1) DEFAULT 1');
+    // Add new column expected by the admin UI (backfill from legacy column if present)
+    $addColumnIfMissing('tours', 'max_participants', 'max_participants INT NOT NULL DEFAULT 0');
+
+    // If the legacy 'max_capacity' column exists, copy its values to 'max_participants' for existing rows
+    $stmt = $pdo->prepare("SELECT COUNT(*) as cnt FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?");
+    $stmt->execute([$dbname, 'tours', 'max_capacity']);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && $row['cnt'] > 0) {
+        $pdo->exec("UPDATE tours SET max_participants = max_capacity WHERE max_participants = 0");
+        // Ensure legacy column has a default so inserts that don't specify it don't fail
+        $pdo->exec("ALTER TABLE tours MODIFY COLUMN max_capacity INT NOT NULL DEFAULT 0");
+    }
+
+    // Add payment columns used by the payment flow
+    $addColumnIfMissing('bookings', 'payment_date', 'payment_date DATETIME NULL');
+    $addColumnIfMissing('bookings', 'receipt_number', 'receipt_number VARCHAR(100) NULL');
+
+    // Ensure the bookings.status enum includes 'paid' (idempotent)
+    $stmt = $pdo->prepare("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'bookings' AND COLUMN_NAME = 'status'");
+    $stmt->execute([$dbname]);
+    $col = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($col && strpos($col['COLUMN_TYPE'], "'paid'") === false) {
+        // Alter enum to include 'paid' while preserving other values
+        $pdo->exec("ALTER TABLE bookings MODIFY COLUMN status ENUM('pending','confirmed','cancelled','paid') DEFAULT 'pending'");
+    }
     
 } catch(PDOException $e) {
     die("Error: " . $e->getMessage() . "\n");

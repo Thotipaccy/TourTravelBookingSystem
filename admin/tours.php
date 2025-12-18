@@ -14,13 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             switch ($_POST['action']) {
                 case 'add':
-                    $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_STRING);
-                    $description = filter_input(INPUT_POST, 'description', FILTER_SANITIZE_STRING);
+                    $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_SPECIAL_CHARS);
+                    $description = filter_input(INPUT_POST, 'description', FILTER_SANITIZE_SPECIAL_CHARS);
                     $price = filter_input(INPUT_POST, 'price', FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
                     $duration = filter_input(INPUT_POST, 'duration', FILTER_SANITIZE_NUMBER_INT);
                     $max_participants = filter_input(INPUT_POST, 'max_participants', FILTER_SANITIZE_NUMBER_INT);
-                    $location = filter_input(INPUT_POST, 'location', FILTER_SANITIZE_STRING);
-                    $category = filter_input(INPUT_POST, 'category', FILTER_SANITIZE_STRING);
+                    $location = filter_input(INPUT_POST, 'location', FILTER_SANITIZE_SPECIAL_CHARS);
+                    $category = filter_input(INPUT_POST, 'category', FILTER_SANITIZE_SPECIAL_CHARS);
                     $availability = isset($_POST['availability']) ? 1 : 0;
                     
                     // Handle image upload
@@ -62,13 +62,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 case 'update':
                     $tour_id = filter_input(INPUT_POST, 'tour_id', FILTER_SANITIZE_NUMBER_INT);
-                    $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_STRING);
-                    $description = filter_input(INPUT_POST, 'description', FILTER_SANITIZE_STRING);
+                    $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_SPECIAL_CHARS);
+                    $description = filter_input(INPUT_POST, 'description', FILTER_SANITIZE_SPECIAL_CHARS);
                     $price = filter_input(INPUT_POST, 'price', FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
                     $duration = filter_input(INPUT_POST, 'duration', FILTER_SANITIZE_NUMBER_INT);
                     $max_participants = filter_input(INPUT_POST, 'max_participants', FILTER_SANITIZE_NUMBER_INT);
-                    $location = filter_input(INPUT_POST, 'location', FILTER_SANITIZE_STRING);
-                    $category = filter_input(INPUT_POST, 'category', FILTER_SANITIZE_STRING);
+                    $location = filter_input(INPUT_POST, 'location', FILTER_SANITIZE_SPECIAL_CHARS);
+                    $category = filter_input(INPUT_POST, 'category', FILTER_SANITIZE_SPECIAL_CHARS);
                     $availability = isset($_POST['availability']) ? 1 : 0;
                     
                     $image_path = $_POST['current_image'];
