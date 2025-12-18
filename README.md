@@ -121,6 +121,18 @@ docker-compose run --rm web php tests/TourRepositoryTest.php
 - App: http://localhost:8000 ✅ (or http://localhost:${WEB_PORT} if you changed `WEB_PORT` in `.env`)
 - phpMyAdmin: http://localhost:8081 (user: `ttuser`, password: `secret`) ✅
 
+Demo admin user (convenience):
+
+- A demo admin account can be created automatically by running the seed script:
+
+```bash
+docker-compose run --rm web php scripts/create_admin.php
+```
+
+Default demo admin credentials (if created with no env overrides): `username=admin`, `password=password` — change these in production.
+
+If you'd like, I ran the script and created a demo admin for you on the current environment.
+
 Default DB credentials are set in `.env.example` and copied into `.env` by you.
 
 Notes & Troubleshooting:
