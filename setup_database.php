@@ -1,13 +1,14 @@
 <?php
 // Database setup script
-$host = 'localhost';
-$user = 'root';    // Change if you use a different user
-$pass = '';        // Change if you have a password
-$dbname = 'ttbooking';
+$host = getenv('DB_HOST') ?: 'db';
+$port = getenv('DB_PORT') ?: 3306;
+$user = 'root';
+$pass = getenv('MYSQL_ROOT_PASSWORD') ?: '';
+$dbname = getenv('DB_DATABASE') ?: 'ttbooking';
 
 try {
-    // Create connection without database
-    $pdo = new PDO("mysql:host=$host", $user, $pass);
+    // Create connection without database (use TCP host/port)
+    $pdo = new PDO("mysql:host=$host;port=$port", $user, $pass);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     
     // Create database if it doesn't exist
@@ -34,6 +35,10 @@ try {
         price DECIMAL(10,2) NOT NULL,
         duration INT NOT NULL,
         max_capacity INT NOT NULL,
+        location VARCHAR(100),
+        category VARCHAR(50),
+        image_path VARCHAR(255),
+        availability TINYINT(1) DEFAULT 1,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )");
     
@@ -51,6 +56,21 @@ try {
     )");
     
     echo "Tables created successfully\n";
+
+    // Ensure expected columns exist (safe to run multiple times)
+    $addColumnIfMissing = function($table, $columnName, $columnSql) use ($pdo, $dbname) {
+        $stmt = $pdo->prepare("SELECT COUNT(*) as cnt FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?");
+        $stmt->execute([$dbname, $table, $columnName]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row && $row['cnt'] == 0) {
+            $pdo->exec("ALTER TABLE $table ADD COLUMN $columnSql");
+        }
+    };
+
+    $addColumnIfMissing('tours', 'location', 'location VARCHAR(100)');
+    $addColumnIfMissing('tours', 'category', 'category VARCHAR(50)');
+    $addColumnIfMissing('tours', 'image_path', 'image_path VARCHAR(255)');
+    $addColumnIfMissing('tours', 'availability', 'availability TINYINT(1) DEFAULT 1');
     
 } catch(PDOException $e) {
     die("Error: " . $e->getMessage() . "\n");

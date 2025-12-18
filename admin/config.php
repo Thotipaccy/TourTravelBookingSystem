@@ -1,9 +1,10 @@
 <?php
 // Database configuration
-$host = 'localhost';
-$db   = 'ttbooking';
-$user = 'root';    // Change if you use a different user
-$pass = '';        // Change if you have a password
+// Read DB settings from environment variables (useful for Docker)
+$host = getenv('DB_HOST') ?: 'db';
+$db   = getenv('DB_DATABASE') ?: 'ttbooking';
+$user = getenv('DB_USERNAME') ?: 'root';
+$pass = getenv('DB_PASSWORD') ?: '';
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";

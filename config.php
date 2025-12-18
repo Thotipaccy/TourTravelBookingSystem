@@ -23,10 +23,11 @@ if (isset($_SESSION['last_activity'])) {
 $_SESSION['last_activity'] = time();
 
 // Database configuration
-$host = 'localhost';
-$db   = 'ttbooking';
-$user = 'root';    // Change if you use a different user
-$pass = '';        // Change if you have a password
+// Read DB settings from environment variables so the app can run in Docker
+$host = getenv('DB_HOST') ?: 'db';
+$db   = getenv('DB_DATABASE') ?: 'ttbooking';
+$user = getenv('DB_USERNAME') ?: 'root';
+$pass = getenv('DB_PASSWORD') ?: '';
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";

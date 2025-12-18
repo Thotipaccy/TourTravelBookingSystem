@@ -85,22 +85,66 @@ Travel agencies often struggle with manual processes leading to inefficiencies, 
 
 ## 🐳 Docker Configuration
 
-To dockerize the application for easy deployment:
+This repository includes a `Dockerfile` and `docker-compose.yml` for a local / dev container setup.
 
-1. Build the Docker image:
+Recommended workflow (docker-compose):
 
-   ```bash
-   docker build -t ttbooking .
-   ```
+1. Copy `.env.example` to `.env` and edit values (do NOT commit `.env` into source control):
 
-2. Run the container:
+```bash
+cp .env.example .env
+# edit .env to set secrets
+```
 
-   ```bash
-   docker run -p 80:80 -d ttbooking
-   ```
+2. Start the app and database:
 
-3. Access via `http://localhost`.  
-   The `Dockerfile` includes PHP, Apache, and MySQL setup. Ensure volumes for persistent data.
+```bash
+docker-compose up -d --build
+```
+
+3. Initialize the database (one-time):
+
+```bash
+docker-compose run --rm init
+```
+
+(Alternative: `docker-compose run --rm web php setup_database.php`)
+
+4. Run tests (optional):
+
+```bash
+docker-compose run --rm web php tests/TourRepositoryTest.php
+```
+
+5. Access the services:
+
+- App: http://localhost:8000 ✅ (or http://localhost:${WEB_PORT} if you changed `WEB_PORT` in `.env`)
+- phpMyAdmin: http://localhost:8081 (user: `ttuser`, password: `secret`) ✅
+
+Default DB credentials are set in `.env.example` and copied into `.env` by you.
+
+Notes & Troubleshooting:
+
+- If you see a DB connection error, ensure the `db` container is healthy (`docker ps` + `docker logs <db>`).
+- This compose file maps the DB container to host port **3307** (host:3307 -> container:3306) to avoid conflicts with local MySQL servers that commonly use 3306. If you prefer to use 3306, stop your local MySQL service (e.g., XAMPP) or change the mapping in `docker-compose.yml`.
+- On Windows, if `mysqladmin` isn't found in the web container, run the init step using the `init` service as documented.
+- To re-run the DB init script: `docker-compose run --rm init`.
+- For production, use stronger passwords, move secrets to an env file or secret manager, and tune MySQL settings.
+
+Change these values for production use and **do not** commit secrets to source control.
+
+If you prefer a single container you can also build and run the image directly (less convenient during development):
+
+```bash
+docker build -t ttbooking .
+docker run -p 8000:80 -d ttbooking
+```
+
+Notes:
+
+- The app reads DB configuration from environment variables (`DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) so it works with Docker out of the box.
+- For persistent DB data the compose file mounts a named volume (`db_data`).
+- For production, use stronger passwords, move secrets to an env file or secret manager, and tune MySQL settings.
 
 ## 🔍 How the System Works
 
